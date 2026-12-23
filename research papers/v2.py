@@ -20,6 +20,7 @@ vocab_size = 65
 
 torch.manual_seed(1337)
 
+#Learned from  Andrej Karpathy,campus x ,Krish Naik 
 # wget https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt
 with open('input.txt', 'r', encoding='utf-8') as f:
     text = f.read()
@@ -83,6 +84,7 @@ class Head(nn.Module):
         wei = q @ k.transpose(-2, -1) * (k.shape[-1] ** -0.5) # (B, T, T)
         wei = wei.masked_fill(self.tril[:T, :T] == 0, float('-inf'))
         wei = torch.softmax(wei, dim=-1) # (B, T, T)
+        wei = self.dropout(wei)
         v = self.value(x) # (B, T, head_size)
         out = wei @ v # (B, T, head_size)
         return out
@@ -156,7 +158,7 @@ class Block(nn.Module):
             return x
 
 # super simple bigram model
-class BigramLanguageModel(nn.Module):
+class Decoder(nn.Module):
 
     def __init__(self,vocab_size):
         super().__init__()
@@ -166,6 +168,7 @@ class BigramLanguageModel(nn.Module):
         self.blocks = nn.Sequential(
             *(Block(n_embd, num_heads=4) for _ in range(n_layer))
         )
+        self.ln_f = nn.LayerNorm(n_embd)
         # unpack the generated blocks at the end of the model to produce logits for the next token
         self.lm_head = nn.Linear(n_embd, vocab_size)
 
@@ -176,7 +179,7 @@ class BigramLanguageModel(nn.Module):
         pos_emb = self.position_embedding_table(torch.arange(T, device=idx.device)) # (T,C)
         x = tok_emb + pos_emb # (B,T,C)
         x = self.blocks(x)
-        logits = self.lm_head(x) # (B,T,vocab_size)
+        logits = self.lm_head(self.ln_f(x))# (B,T,vocab_size)
 
 
         if targets is None:
@@ -207,7 +210,7 @@ class BigramLanguageModel(nn.Module):
         return idx
     
 
-model = BigramLanguageModel(vocab_size)
+model = Decoder(vocab_size)
 m = model.to(device)
 
 # create a PyTorch optimizer
@@ -228,6 +231,8 @@ for iter in range(max_iters):
     optimizer.zero_grad(set_to_none=True)
     loss.backward()
     optimizer.step()
+
+model.eval()   
 
 # generate from the model
 context = torch.zeros((1, 1), dtype=torch.long, device=device)
