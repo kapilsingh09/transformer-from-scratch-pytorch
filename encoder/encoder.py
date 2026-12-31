@@ -13,6 +13,7 @@ hidden_ffn = 2048
 num_layers = 5
 vocab_size = 823
 
+
 def scaled_dot_product(q, k, v, mask=None):
     d_k = q.size(-1)
     scaled = torch.matmul(q, k.transpose(-1, -2)) / math.sqrt(d_k)
