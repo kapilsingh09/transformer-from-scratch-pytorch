@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#000000">
+    <title>Encoder QA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="wordmark" href="/" aria-label="Encoder QA home">
+          <span class="mark" aria-hidden="true">E</span>
+          <span>ENCODER <span class="wordmark-muted">/ QA</span></span>
+        </a>
+        <span class="model-status"><span class="status-dot"></span> MODEL READY</span>
+      </header>
+
+      <section class="hero">
+        <p class="eyebrow">QUESTION ANSWERING · TRANSFORMER ENCODER</p>
+        <h1>Ask your <span>context.</span></h1>
+        <p class="intro">Give the model a passage and a question. It will find the answer in the text.</p>
+      </section>
+
+      <form class="qa-form" method="post">
+        <label for="question">Your question</label>
+        <input
+          id="question"
+          name="question"
+          type="text"
+          placeholder="What would you like to know?"
+          value="{{ question }}"
+          required
+        >
+
+        <div class="label-row">
+          <label for="context">Context passage</label>
+          <span class="field-hint">Paste the text you want to ask about</span>
+        </div>
+        <textarea
+          id="context"
+          name="context"
+          rows="9"
+          placeholder="Add a passage, article, or any text for the model to read..."
+          required
+        >{{ context }}</textarea>
+
+        {% if error %}
+          <p class="message error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <button type="submit">
+          Find answer
+          <span aria-hidden="true">↗</span>
+        </button>
+      </form>
+
+      {% if answer %}
+        <section class="answer-card" aria-live="polite">
+          <div class="answer-heading">
+            <span class="answer-icon" aria-hidden="true">A</span>
+            <div>
+              <p class="eyebrow">MODEL RESPONSE</p>
+              <h2>Answer</h2>
+            </div>
+          </div>
+          <p class="answer-text">{{ answer }}</p>
+          <p class="answer-note">Extracted from the context you provided</p>
+        </section>
+      {% endif %}
+
+      <footer>PRIVATE BY DESIGN <span>·</span> YOUR TEXT ISN'T STORED</footer>
+    </main>
+  </body>
+</html>
